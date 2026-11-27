@@ -17,27 +17,52 @@
             perspective: 1000px;
         }
         canvas#matrix { position: fixed; top: 0; left: 0; z-index: 1; opacity: 0.35; }
+        canvas#fireworks {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 25; pointer-events: none;
+        }
 
         .card {
             position: relative;
             z-index: 2;
             width: 360px;
             max-width: 92vw;
-            padding: 35px 25px;
+            padding: 30px 24px;
             background: rgba(15, 20, 30, 0.75);
             border-radius: 24px;
             border: 1px solid rgba(0, 255, 204, 0.3);
             box-shadow: 0 0 40px rgba(0, 255, 204, 0.15);
             backdrop-filter: blur(12px);
             text-align: center;
-            transition: transform 0.1s ease-out;
+            transition: transform 0.1s ease-out, border-color 0.4s ease, box-shadow 0.4s ease;
         }
+        .card.vip-mode {
+            border-color: rgba(255, 209, 102, 0.85);
+            box-shadow: 0 0 50px rgba(255, 209, 102, 0.35);
+        }
+        .card.shaking {
+            animation: shake 0.12s infinite;
+        }
+        @keyframes shake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-6px, 4px) rotate(-1.5deg); }
+            50% { transform: translate(6px, -4px) rotate(1.5deg); }
+            75% { transform: translate(-5px, -3px) rotate(-1deg); }
+            100% { transform: translate(5px, 3px) rotate(1deg); }
+        }
+
         .avatar-ring {
             width: 95px; height: 95px; margin: 0 auto 15px; border-radius: 50%; padding: 4px;
             background: linear-gradient(45deg, #00ffcc, #ff007f, #7000ff);
             animation: spin 4s linear infinite;
             display: flex; justify-content: center; align-items: center;
+            cursor: pointer; user-select: none; transition: transform 0.12s ease;
         }
+        .avatar-ring.vip-ring {
+            background: linear-gradient(45deg, #ffd166, #ff9f1c, #fff3b0, #ffd166);
+            box-shadow: 0 0 24px rgba(255, 209, 102, 0.7);
+        }
+        .avatar-ring:active { transform: scale(0.92); }
         .avatar {
             width: 100%; height: 100%; border-radius: 50%; background: #111;
             display: flex; justify-content: center; align-items: center; font-size: 36px;
@@ -52,9 +77,9 @@
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             text-transform: uppercase;
         }
-        .typing-text { font-size: 13px; color: #00ffcc; height: 20px; margin-bottom: 20px; font-family: monospace; }
+        .typing-text { font-size: 13px; color: #00ffcc; height: 20px; margin-bottom: 18px; font-family: monospace; }
 
-        .links { display: flex; flex-direction: column; gap: 10px; }
+        .links { display: flex; flex-direction: column; gap: 9px; }
         .btn {
             display: block; padding: 12px 18px; border-radius: 12px; text-decoration: none;
             color: #fff; font-weight: 600; font-size: 14px; letter-spacing: 0.5px;
@@ -67,8 +92,19 @@
         }
         .btn-special { border-color: rgba(255, 0, 127, 0.4); background: rgba(255, 0, 127, 0.1); }
         .btn-special:hover { border-color: #ff007f; box-shadow: 0 0 15px rgba(255, 0, 127, 0.4); background: rgba(255, 0, 127, 0.2); }
+        .btn-danger {
+            border-color: rgba(255, 180, 0, 0.45);
+            background: rgba(255, 50, 50, 0.12);
+            color: #ffd166;
+        }
+        .btn-danger:hover {
+            border-color: #ff3b3b;
+            background: rgba(255, 30, 30, 0.28);
+            box-shadow: 0 0 18px rgba(255, 59, 59, 0.55);
+            color: #fff;
+        }
 
-        .status { margin-top: 20px; font-size: 11px; color: #888; display: flex; justify-content: center; align-items: center; gap: 6px; }
+        .status { margin-top: 18px; font-size: 11px; color: #888; display: flex; justify-content: center; align-items: center; gap: 6px; }
         .dot { width: 8px; height: 8px; background: #00ffcc; border-radius: 50%; box-shadow: 0 0 8px #00ffcc; animation: blink 1.5s infinite; }
         @keyframes blink { 50% { opacity: 0.2; } }
 
@@ -82,6 +118,10 @@
             background: #101520; border: 1px solid #00ffcc; border-radius: 20px;
             padding: 25px; width: 340px; max-width: 90vw; text-align: center;
             box-shadow: 0 0 30px rgba(0, 255, 204, 0.25); position: relative;
+        }
+        .modal-content.vip-modal {
+            border-color: #ffd166;
+            box-shadow: 0 0 35px rgba(255, 209, 102, 0.4);
         }
         .close-btn {
             position: absolute; top: 12px; right: 16px; font-size: 22px; color: #888;
@@ -152,21 +192,104 @@
             padding: 3px 10px;
             border-radius: 999px;
         }
+
+        /* Báo động đỏ tự hủy */
+        #alarmOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            background: rgba(180, 0, 0, 0.35);
+            box-shadow: inset 0 0 120px rgba(255, 0, 0, 0.9);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            animation: alarmFlash 0.35s infinite alternate;
+        }
+        @keyframes alarmFlash {
+            from { background: rgba(180, 0, 0, 0.25); }
+            to { background: rgba(255, 0, 0, 0.55); }
+        }
+        .alarm-label {
+            font-family: monospace;
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px #ff0000;
+            margin-bottom: 12px;
+        }
+        .alarm-count {
+            font-family: monospace;
+            font-size: 86px;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 30px #ff0000;
+            line-height: 1;
+        }
+
+        /* Màn hình xanh lỗi Windows (BSOD giả) */
+        #bsodScreen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            background: #0078d7;
+            color: #ffffff;
+            padding: 8vh 10vw;
+            font-family: 'Segoe UI', sans-serif;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .bsod-face { font-size: 84px; font-weight: 300; margin-bottom: 20px; line-height: 1; }
+        .bsod-text { font-size: 20px; max-width: 680px; line-height: 1.5; margin-bottom: 20px; font-weight: 300; }
+        .bsod-meta { font-size: 13px; opacity: 0.9; font-family: monospace; line-height: 1.7; }
+        #trollReveal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 45;
+            background: rgba(5, 8, 15, 0.96);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 25px;
+            gap: 14px;
+        }
+        .troll-text {
+            font-size: 24px;
+            font-weight: 700;
+            color: #00ffcc;
+            max-width: 420px;
+            line-height: 1.4;
+        }
+        .troll-sub {
+            font-size: 13px;
+            color: #999;
+            font-family: monospace;
+        }
     </style>
 </head>
 <body>
 
     <canvas id="matrix"></canvas>
+    <canvas id="fireworks"></canvas>
 
     <!-- THẺ CHÍNH -->
     <div class="card" id="card">
-        <div class="avatar-ring"><div class="avatar">👾</div></div>
+        <div class="avatar-ring" id="avatarRing" onclick="handleAvatarClick()">
+            <div class="avatar" id="avatarEmoji">👾</div>
+        </div>
         <h1>Han Dang</h1>
         <div class="typing-text" id="typing"></div>
 
         <div class="links">
             <button class="btn btn-special" onclick="openModal('vaultModal')">🔐 KÉT SẮT BÍ MẬT</button>
             <button class="btn btn-special" onclick="openGame()">🎮 MINI-GAME: HỨNG DATA</button>
+            <button class="btn btn-danger" onclick="triggerSelfDestruct()">⚠️ ĐỪNG BẤM VÀO ĐÂY</button>
             <a href="https://github.com" target="_blank" class="btn">🚀 GITHUB CỦA TÔI</a>
         </div>
 
@@ -214,15 +337,61 @@
         </div>
     </div>
 
+    <!-- CỬA SỔ 3: TRỨNG PHỤC SINH (BẤM 5 LẦN AVATAR) -->
+    <div class="modal" id="vipModal">
+        <div class="modal-content vip-modal">
+            <button class="close-btn" onclick="closeModal('vipModal')">×</button>
+            <div style="font-size: 42px; margin-bottom: 8px;">👑</div>
+            <h2 style="color: #ffd166; font-size: 18px; letter-spacing: 1px;">CHẾ ĐỘ TRÙM CUỐI ĐÃ MỞ!</h2>
+            <p style="font-size: 14px; color: #eee; margin-top: 12px; line-height: 1.6;">
+                Không ngờ bạn lại mò ra được trứng phục sinh ẩn này luôn đó! 🤯<br><br>
+                Từ giây phút này bạn chính thức gia nhập hội <b>VIP tối mật của Han Dang</b> — hưởng đặc quyền vương miện vàng và buff nhân phẩm cực đại cả năm! ✨
+            </p>
+            <button class="btn" style="margin-top: 16px; width: 100%; border-color: #ffd166; color: #ffd166;" onclick="closeModal('vipModal')">NHẬN ĐẶC QUYỀN 👑</button>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH BÁO ĐỘNG TỰ HỦY -->
+    <div id="alarmOverlay">
+        <div class="alarm-label">⚠️ KÍCH HOẠT TỰ HỦY HỆ THỐNG ⚠️</div>
+        <div class="alarm-count" id="alarmCount">3</div>
+    </div>
+
+    <!-- MÀN HÌNH XANH BSOD GIẢ -->
+    <div id="bsodScreen">
+        <div class="bsod-face">:(</div>
+        <div class="bsod-text">
+            Thiết bị của bạn vừa gặp lỗi nghiêm trọng do bấm vào nút đã được cảnh báo và cần khởi động lại.
+        </div>
+        <div class="bsod-meta">
+            <span id="bsodPercent">0</span>% complete<br><br>
+            Stop code: TOO_CURIOUS_HAN_DANG_ERROR<br>
+            What failed: self_destruct_button.sys
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH HỒI PHỤC TROLL -->
+    <div id="trollReveal">
+        <div style="font-size: 46px;">😏</div>
+        <div class="troll-text">"Đùa đấy, đã bảo đừng bấm rồi mà!"</div>
+        <div class="troll-sub">Đang hồi phục hệ thống của Han Dang...</div>
+    </div>
+
     <script>
         // 1. Nền mưa chữ Matrix
         const canvas = document.getElementById('matrix');
         const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
         const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%';
         const fontSize = 14;
-        const drops = Array(Math.floor(canvas.width / fontSize)).fill(1);
+        let drops = [];
+
+        function initMatrix() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            drops = Array(Math.floor(canvas.width / fontSize)).fill(1);
+        }
+        initMatrix();
+
         setInterval(() => {
             ctx.fillStyle = 'rgba(5, 5, 5, 0.08)';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -255,7 +424,7 @@
         // 3. Thẻ nghiêng 3D
         const card = document.getElementById('card');
         document.addEventListener('mousemove', (e) => {
-            if (window.innerWidth > 600) {
+            if (window.innerWidth > 600 && !card.classList.contains('shaking')) {
                 const xAxis = (window.innerWidth / 2 - e.pageX) / 25;
                 const yAxis = (window.innerHeight / 2 - e.pageY) / 25;
                 card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
@@ -355,7 +524,6 @@
             document.getElementById('gameOverOverlay').style.display = 'flex';
         }
 
-        // Điều khiển bằng chuột và cảm ứng
         gCanvas.addEventListener('mousemove', (e) => {
             const rect = gCanvas.getBoundingClientRect();
             playerX = e.clientX - rect.left - 25;
@@ -370,19 +538,17 @@
         function updateGame() {
             gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height);
 
-            // Vẽ thanh hứng của người chơi
             if (playerX < 0) playerX = 0;
             if (playerX > gCanvas.width - 50) playerX = gCanvas.width - 50;
             gCtx.fillStyle = '#00ffcc';
             gCtx.fillRect(playerX, gCanvas.height - 20, 50, 10);
 
-            // Tạo vật phẩm rơi ngẫu nhiên
             if (Math.random() < 0.05) {
                 items.push({
                     x: 10 + Math.random() * (gCanvas.width - 20),
                     y: 0,
                     speed: 2.5 + Math.random() * 2,
-                    isBomb: Math.random() < 0.3 // 30% tỉ lệ ra chấm đỏ
+                    isBomb: Math.random() < 0.3
                 });
             }
 
@@ -394,7 +560,6 @@
                 gCtx.arc(it.x, it.y, 7, 0, Math.PI * 2);
                 gCtx.fill();
 
-                // Kiểm tra va chạm với thanh hứng
                 const hitY = it.y + 7 >= gCanvas.height - 20 && it.y - 7 <= gCanvas.height - 10;
                 const hitX = it.x + 7 >= playerX && it.x - 7 <= playerX + 50;
 
@@ -419,6 +584,170 @@
                     i--;
                 }
             }
+        }
+
+        // 6. Chế độ Tự Hủy Troll (⚠️ Đừng bấm vào đây)
+        let isDestructing = false;
+
+        function playBeep(freq, duration) {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.value = freq;
+                gain.gain.value = 0.08;
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function triggerSelfDestruct() {
+            if (isDestructing) return;
+            isDestructing = true;
+
+            const alarmOverlay = document.getElementById('alarmOverlay');
+            const alarmCount = document.getElementById('alarmCount');
+            const bsodScreen = document.getElementById('bsodScreen');
+            const bsodPercent = document.getElementById('bsodPercent');
+            const trollReveal = document.getElementById('trollReveal');
+
+            let step = 3;
+            alarmCount.textContent = step;
+            alarmOverlay.style.display = 'flex';
+            card.classList.add('shaking');
+            playBeep(660, 0.18);
+
+            const countdownTimer = setInterval(() => {
+                step--;
+                if (step > 0) {
+                    alarmCount.textContent = step;
+                    playBeep(660 + (3 - step) * 140, 0.18);
+                } else {
+                    clearInterval(countdownTimer);
+                    alarmOverlay.style.display = 'none';
+                    card.classList.remove('shaking');
+                    playBeep(150, 0.45);
+
+                    // Hiện màn hình xanh BSOD giả trong 3 giây
+                    bsodPercent.textContent = '0';
+                    bsodScreen.style.display = 'flex';
+                    let pct = 0;
+                    const pctTimer = setInterval(() => {
+                        pct = Math.min(100, pct + Math.floor(12 + Math.random() * 18));
+                        bsodPercent.textContent = pct;
+                        if (pct >= 100) clearInterval(pctTimer);
+                    }, 320);
+
+                    setTimeout(() => {
+                        clearInterval(pctTimer);
+                        bsodScreen.style.display = 'none';
+                        trollReveal.style.display = 'flex';
+
+                        // Hồi phục lại trang sau 2.5 giây
+                        setTimeout(() => {
+                            trollReveal.style.display = 'none';
+                            isDestructing = false;
+                        }, 2500);
+                    }, 3000);
+                }
+            }, 950);
+        }
+
+        // 7. Trứng phục sinh ẩn (Bấm 5 lần vào Avatar 👾) + Pháo hoa Neon
+        let avatarClicks = 0;
+        let avatarResetTimer = null;
+
+        function handleAvatarClick() {
+            avatarClicks++;
+            clearTimeout(avatarResetTimer);
+            avatarResetTimer = setTimeout(() => { avatarClicks = 0; }, 2200);
+
+            if (avatarClicks >= 5) {
+                avatarClicks = 0;
+                activateVipMode();
+            }
+        }
+
+        function activateVipMode() {
+            document.getElementById('avatarEmoji').textContent = '👑';
+            document.getElementById('avatarRing').classList.add('vip-ring');
+            card.classList.add('vip-mode');
+            openModal('vipModal');
+            launchFireworks();
+        }
+
+        const fwCanvas = document.getElementById('fireworks');
+        const fwCtx = fwCanvas.getContext('2d');
+        let particles = [];
+        let fwAnimId = null;
+
+        function resizeFireworks() {
+            fwCanvas.width = window.innerWidth;
+            fwCanvas.height = window.innerHeight;
+        }
+        resizeFireworks();
+        window.addEventListener('resize', () => {
+            initMatrix();
+            resizeFireworks();
+        });
+
+        function spawnBurst() {
+            const colors = ['#00ffcc', '#ff007f', '#ffd166', '#a855f7', '#38bdf8'];
+            const cx = Math.random() * fwCanvas.width * 0.8 + fwCanvas.width * 0.1;
+            const cy = Math.random() * fwCanvas.height * 0.55 + fwCanvas.height * 0.1;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < 36; i++) {
+                const angle = (Math.PI * 2 * i) / 36 + Math.random() * 0.15;
+                const speed = 2 + Math.random() * 4.5;
+                particles.push({
+                    x: cx, y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    color
+                });
+            }
+        }
+
+        function animateFireworks() {
+            fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.06;
+                p.alpha -= 0.016;
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                fwCtx.globalAlpha = p.alpha;
+                fwCtx.fillStyle = p.color;
+                fwCtx.beginPath();
+                fwCtx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                fwCtx.fill();
+            }
+            fwCtx.globalAlpha = 1;
+            if (particles.length > 0) {
+                fwAnimId = requestAnimationFrame(animateFireworks);
+            } else {
+                fwAnimId = null;
+            }
+        }
+
+        function launchFireworks() {
+            let bursts = 0;
+            spawnBurst();
+            if (!fwAnimId) animateFireworks();
+            const burstInterval = setInterval(() => {
+                bursts++;
+                spawnBurst();
+                if (!fwAnimId) animateFireworks();
+                if (bursts >= 7) clearInterval(burstInterval);
+            }, 450);
         }
     </script>
 </body>
