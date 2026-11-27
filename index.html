@@ -3,14 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DANG HAN | Không Gian Số</title>
+    <title>DANG HAN | Không Gian Bí Mật</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
         body {
             background-color: #050505;
             color: #ffffff;
@@ -21,192 +16,188 @@
             align-items: center;
             perspective: 1000px;
         }
-        canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            z-index: 1;
-            opacity: 0.35;
-        }
+        canvas#matrix { position: fixed; top: 0; left: 0; z-index: 1; opacity: 0.35; }
+        
         .card {
             position: relative;
             z-index: 2;
             width: 360px;
-            padding: 40px 30px;
-            background: rgba(15, 20, 30, 0.65);
+            max-width: 92vw;
+            padding: 35px 25px;
+            background: rgba(15, 20, 30, 0.75);
             border-radius: 24px;
             border: 1px solid rgba(0, 255, 204, 0.3);
-            box-shadow: 0 0 40px rgba(0, 255, 204, 0.15), inset 0 0 20px rgba(0, 255, 204, 0.05);
+            box-shadow: 0 0 40px rgba(0, 255, 204, 0.15);
             backdrop-filter: blur(12px);
             text-align: center;
             transition: transform 0.1s ease-out;
-            transform-style: preserve-3d;
         }
         .avatar-ring {
-            width: 110px;
-            height: 110px;
-            margin: 0 auto 20px;
-            border-radius: 50%;
-            padding: 4px;
+            width: 95px; height: 95px; margin: 0 auto 15px; border-radius: 50%; padding: 4px;
             background: linear-gradient(45deg, #00ffcc, #ff007f, #7000ff);
             animation: spin 4s linear infinite;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            display: flex; justify-content: center; align-items: center;
         }
         .avatar {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            background: #111;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 40px;
+            width: 100%; height: 100%; border-radius: 50%; background: #111;
+            display: flex; justify-content: center; align-items: center; font-size: 36px;
             animation: counter-spin 4s linear infinite;
         }
         @keyframes spin { 100% { transform: rotate(360deg); } }
         @keyframes counter-spin { 100% { transform: rotate(-360deg); } }
 
         h1 {
-            font-size: 26px;
-            letter-spacing: 2px;
-            margin-bottom: 8px;
+            font-size: 24px; letter-spacing: 2px; margin-bottom: 6px;
             background: linear-gradient(90deg, #00ffcc, #fff, #ff007f);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             text-transform: uppercase;
         }
-        .typing-text {
-            font-size: 14px;
-            color: #00ffcc;
-            height: 20px;
-            margin-bottom: 25px;
-            font-family: monospace;
-        }
-        .links {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
+        .typing-text { font-size: 13px; color: #00ffcc; height: 20px; margin-bottom: 20px; font-family: monospace; }
+        
+        .links { display: flex; flex-direction: column; gap: 10px; }
         .btn {
-            display: block;
-            padding: 12px 20px;
-            border-radius: 12px;
-            text-decoration: none;
-            color: #fff;
-            font-weight: 600;
-            font-size: 14px;
-            letter-spacing: 1px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
+            display: block; padding: 12px 18px; border-radius: 12px; text-decoration: none;
+            color: #fff; font-weight: 600; font-size: 14px; letter-spacing: 0.5px;
+            background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: all 0.25s ease; cursor: pointer;
         }
         .btn:hover {
-            background: rgba(0, 255, 204, 0.15);
-            border-color: #00ffcc;
-            box-shadow: 0 0 20px rgba(0, 255, 204, 0.4);
-            transform: translateY(-2px);
+            background: rgba(0, 255, 204, 0.18); border-color: #00ffcc;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.35); transform: translateY(-2px);
         }
-        .status {
-            margin-top: 25px;
-            font-size: 11px;
-            color: #888;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 6px;
-        }
-        .dot {
-            width: 8px;
-            height: 8px;
-            background: #00ffcc;
-            border-radius: 50%;
-            box-shadow: 0 0 8px #00ffcc;
-            animation: blink 1.5s infinite;
-        }
+        .btn-special { border-color: rgba(255, 0, 127, 0.4); background: rgba(255, 0, 127, 0.1); }
+        .btn-special:hover { border-color: #ff007f; box-shadow: 0 0 15px rgba(255, 0, 127, 0.4); background: rgba(255, 0, 127, 0.2); }
+
+        .status { margin-top: 20px; font-size: 11px; color: #888; display: flex; justify-content: center; align-items: center; gap: 6px; }
+        .dot { width: 8px; height: 8px; background: #00ffcc; border-radius: 50%; box-shadow: 0 0 8px #00ffcc; animation: blink 1.5s infinite; }
         @keyframes blink { 50% { opacity: 0.2; } }
+
+        /* Giao diện cửa sổ bật lên (Modal) */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); z-index: 10; justify-content: center; align-items: center;
+            backdrop-filter: blur(8px);
+        }
+        .modal-content {
+            background: #101520; border: 1px solid #00ffcc; border-radius: 20px;
+            padding: 25px; width: 340px; max-width: 90vw; text-align: center;
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.25); position: relative;
+        }
+        .close-btn {
+            position: absolute; top: 12px; right: 16px; font-size: 22px; color: #888;
+            cursor: pointer; background: none; border: none;
+        }
+        .close-btn:hover { color: #ff007f; }
+        input[type="password"] {
+            width: 100%; padding: 10px; margin: 15px 0; border-radius: 8px;
+            border: 1px solid #333; background: #050505; color: #00ffcc;
+            text-align: center; font-size: 16px; outline: none;
+        }
+        input[type="password"]:focus { border-color: #00ffcc; }
+        #secret-message { display: none; margin-top: 15px; padding: 15px; background: rgba(0,255,204,0.1); border-radius: 10px; color: #fff; font-size: 14px; line-height: 1.5; }
+        
+        /* Khu vực chơi game */
+        #gameCanvas { background: #05080f; border: 1px solid #00ffcc; border-radius: 12px; margin-top: 10px; touch-action: none; }
+        .score-board { font-family: monospace; color: #00ffcc; font-size: 16px; margin-top: 8px; }
     </style>
 </head>
 <body>
 
     <canvas id="matrix"></canvas>
 
+    <!-- THẺ CHÍNH -->
     <div class="card" id="card">
-        <div class="avatar-ring">
-            <div class="avatar">👾</div>
-        </div>
+        <div class="avatar-ring"><div class="avatar">👾</div></div>
         <h1>Dang Han</h1>
         <div class="typing-text" id="typing"></div>
 
         <div class="links">
-            <a href="https://github.com" target="_blank" class="btn">🚀 GITHUB PROFILE</a>
-            <a href="https://facebook.com" target="_blank" class="btn">🌐 FACEBOOK</a>
-            <a href="https://tiktok.com" target="_blank" class="btn">🎵 TIKTOK</a>
+            <button class="btn btn-special" onclick="openModal('vaultModal')">🔐 KÉT SẮT BÍ MẬT</button>
+            <button class="btn btn-special" onclick="openGame()">🎮 MINI-GAME: HỨNG DATA</button>
+            <a href="https://github.com" target="_blank" class="btn">🚀 GITHUB CỦA TÔI</a>
         </div>
 
-        <div class="status">
-            <span class="dot"></span> HỆ THỐNG ĐANG HOẠT ĐỘNG • 2026
+        <div class="status"><span class="dot"></span> HỆ THỐNG ĐANG HOẠT ĐỘNG • 2026</div>
+    </div>
+
+    <!-- CỬA SỔ 1: KÉT SẮT BÍ MẬT -->
+    <div class="modal" id="vaultModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('vaultModal')">&times;</button>
+            <h2 style="color: #00ffcc; font-size: 18px;">🔐 KHU VỰC HẠN CHẾ</h2>
+            <p style="font-size: 12px; color: #aaa; margin-top: 5px;">Nhập mật mã để giải mã thông điệp ẩn</p>
+            <input type="password" id="passInput" placeholder="Nhập mật khẩu (Gợi ý: 2506)">
+            <button class="btn" style="width: 100%;" onclick="checkPass()">MỞ KHÓA</button>
+            <p id="error-msg" style="color: #ff007f; font-size: 12px; margin-top: 8px; display: none;">❌ Sai mật khẩu rồi bạn ơi!</p>
+            <div id="secret-message">
+                🎉 <b>Giải mã thành công!</b><br><br>
+                "Chúc mừng bạn đã tìm ra bí mật của Dang Han. Ai đọc được dòng này auto đẹp trai/xinh gái cả năm!" 😎
+            </div>
+        </div>
+    </div>
+
+    <!-- CỬA SỔ 2: MINI GAME -->
+    <div class="modal" id="gameModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeGame()">&times;</button>
+            <h2 style="color: #ff007f; font-size: 18px;">🎮 HỨNG DATA NEON</h2>
+            <p style="font-size: 12px; color: #aaa;">Di chuột hoặc vuốt ngón tay để hứng khối xanh, né khối đỏ!</p>
+            <div class="score-board">Điểm: <span id="score">0</span></div>
+            <canvas id="gameCanvas" width="280" height="320"></canvas>
         </div>
     </div>
 
     <script>
-        // 1. Hiệu ứng mưa chữ Matrix
+        // 1. Nền mưa chữ Matrix
         const canvas = document.getElementById('matrix');
         const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*';
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%';
         const fontSize = 14;
-        const columns = canvas.width / fontSize;
-        const drops = Array(Math.floor(columns)).fill(1);
-
-        function drawMatrix() {
+        const drops = Array(Math.floor(canvas.width / fontSize)).fill(1);
+        setInterval(() => {
             ctx.fillStyle = 'rgba(5, 5, 5, 0.08)';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.fillStyle = '#00ffcc';
             ctx.font = fontSize + 'px monospace';
             for (let i = 0; i < drops.length; i++) {
-                const text = letters[Math.floor(Math.random() * letters.length)];
-                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                ctx.fillText(letters[Math.floor(Math.random() * letters.length)], i * fontSize, drops[i] * fontSize);
                 if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
                 drops[i]++;
             }
-        }
-        setInterval(drawMatrix, 40);
+        }, 40);
 
-        // 2. Hiệu ứng gõ chữ tự động
-        const texts = [
-            "Khám phá công nghệ...",
-            "Sáng tạo không giới hạn.",
-            "Chào mừng đến với thế giới của tôi!"
-        ];
-        let count = 0, index = 0, currentText = '', letter = '';
+        // 2. Chữ tự động gõ
+        const texts = ["Web vô tri nhưng giao diện phải ngầu 😎", "Thử mở Két Sắt Bí Mật xem...", "Hoặc vào chơi game giải trí đi!"];
+        let count = 0, index = 0;
         (function type() {
             if (count === texts.length) count = 0;
-            currentText = texts[count];
-            letter = currentText.slice(0, ++index);
+            let currentText = texts[count];
+            let letter = currentText.slice(0, ++index);
             document.getElementById('typing').textContent = letter + '|';
-            if (letter.length === currentText.length) {
-                count++; index = 0;
-                setTimeout(type, 2000);
-            } else {
-                setTimeout(type, 80);
-            }
+            if (letter.length === currentText.length) { count++; index = 0; setTimeout(type, 2000); }
+            else { setTimeout(type, 70); }
         })();
 
-        // 3. Hiệu ứng thẻ nghiêng 3D theo chuột
+        // 3. Thẻ nghiêng 3D
         const card = document.getElementById('card');
         document.addEventListener('mousemove', (e) => {
-            const xAxis = (window.innerWidth / 2 - e.pageX) / 20;
-            const yAxis = (window.innerHeight / 2 - e.pageY) / 20;
-            card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+            if(window.innerWidth > 600) {
+                const xAxis = (window.innerWidth / 2 - e.pageX) / 25;
+                const yAxis = (window.innerHeight / 2 - e.pageY) / 25;
+                card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+            }
         });
-        document.addEventListener('mouseleave', () => {
-            card.style.transform = `rotateY(0deg) rotateX(0deg)`;
-        });
-    </script>
-</body>
-</html>
+
+        // 4. Logic Két Sắt Bí Mật
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        
+        function checkPass() {
+            const pass = document.getElementById('passInput').value;
+            // ĐỔI MẬT KHẨU Ở DÒNG DƯỚI ĐÂY (Hiện tại đang là 2506)
+            if (pass === "2506") {
+                document.getElementById('secret-message').style.display = 'block';
+                document.getElementById('error-msg').style.display = 'none';
+            } else {
+                document.getElementById('error-msg').style.display = 'block';
