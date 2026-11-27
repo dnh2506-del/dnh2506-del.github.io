@@ -17,7 +17,7 @@
             perspective: 1000px;
         }
         canvas#matrix { position: fixed; top: 0; left: 0; z-index: 1; opacity: 0.35; }
-        
+
         .card {
             position: relative;
             z-index: 2;
@@ -53,7 +53,7 @@
             text-transform: uppercase;
         }
         .typing-text { font-size: 13px; color: #00ffcc; height: 20px; margin-bottom: 20px; font-family: monospace; }
-        
+
         .links { display: flex; flex-direction: column; gap: 10px; }
         .btn {
             display: block; padding: 12px 18px; border-radius: 12px; text-decoration: none;
@@ -95,7 +95,7 @@
         }
         input[type="password"]:focus { border-color: #00ffcc; }
         #secret-message { display: none; margin-top: 15px; padding: 15px; background: rgba(0,255,204,0.1); border-radius: 10px; color: #fff; font-size: 14px; line-height: 1.5; }
-        
+
         /* Khu vực chơi game */
         #gameCanvas { background: #05080f; border: 1px solid #00ffcc; border-radius: 12px; margin-top: 10px; touch-action: none; }
         .score-board { font-family: monospace; color: #00ffcc; font-size: 16px; margin-top: 8px; }
@@ -123,7 +123,7 @@
     <!-- CỬA SỔ 1: KÉT SẮT BÍ MẬT -->
     <div class="modal" id="vaultModal">
         <div class="modal-content">
-            <button class="close-btn" onclick="closeModal('vaultModal')">&times;</button>
+            <button class="close-btn" onclick="closeModal('vaultModal')">×</button>
             <h2 style="color: #00ffcc; font-size: 18px;">🔐 KHU VỰC HẠN CHẾ</h2>
             <p style="font-size: 12px; color: #aaa; margin-top: 5px;">Nhập mật mã để giải mã thông điệp ẩn</p>
             <input type="password" id="passInput" placeholder="Nhập mật khẩu (Gợi ý: 2506)">
@@ -139,7 +139,7 @@
     <!-- CỬA SỔ 2: MINI GAME -->
     <div class="modal" id="gameModal">
         <div class="modal-content">
-            <button class="close-btn" onclick="closeGame()">&times;</button>
+            <button class="close-btn" onclick="closeGame()">×</button>
             <h2 style="color: #ff007f; font-size: 18px;">🎮 HỨNG DATA NEON</h2>
             <p style="font-size: 12px; color: #aaa;">Di chuột hoặc vuốt ngón tay để hứng khối xanh, né khối đỏ!</p>
             <div class="score-board">Điểm: <span id="score">0</span></div>
@@ -151,7 +151,8 @@
         // 1. Nền mưa chữ Matrix
         const canvas = document.getElementById('matrix');
         const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
         const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%';
         const fontSize = 14;
         const drops = Array(Math.floor(canvas.width / fontSize)).fill(1);
@@ -175,14 +176,19 @@
             let currentText = texts[count];
             let letter = currentText.slice(0, ++index);
             document.getElementById('typing').textContent = letter + '|';
-            if (letter.length === currentText.length) { count++; index = 0; setTimeout(type, 2000); }
-            else { setTimeout(type, 70); }
+            if (letter.length === currentText.length) {
+                count++;
+                index = 0;
+                setTimeout(type, 2000);
+            } else {
+                setTimeout(type, 70);
+            }
         })();
 
         // 3. Thẻ nghiêng 3D
         const card = document.getElementById('card');
         document.addEventListener('mousemove', (e) => {
-            if(window.innerWidth > 600) {
+            if (window.innerWidth > 600) {
                 const xAxis = (window.innerWidth / 2 - e.pageX) / 25;
                 const yAxis = (window.innerHeight / 2 - e.pageY) / 25;
                 card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
@@ -192,7 +198,7 @@
         // 4. Logic Két Sắt Bí Mật
         function openModal(id) { document.getElementById(id).style.display = 'flex'; }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-        
+
         function checkPass() {
             const pass = document.getElementById('passInput').value;
             // ĐỔI MẬT KHẨU Ở DÒNG DƯỚI ĐÂY (Hiện tại đang là 2506)
@@ -201,3 +207,84 @@
                 document.getElementById('error-msg').style.display = 'none';
             } else {
                 document.getElementById('error-msg').style.display = 'block';
+                document.getElementById('secret-message').style.display = 'none';
+            }
+        }
+
+        // 5. Logic Mini-Game Hứng Data
+        const gCanvas = document.getElementById('gameCanvas');
+        const gCtx = gCanvas.getContext('2d');
+        let gameLoop, score = 0, playerX = 115, items = [];
+
+        function openGame() {
+            openModal('gameModal');
+            score = 0;
+            items = [];
+            document.getElementById('score').innerText = score;
+            clearInterval(gameLoop);
+            gameLoop = setInterval(updateGame, 20);
+        }
+
+        function closeGame() {
+            closeModal('gameModal');
+            clearInterval(gameLoop);
+        }
+
+        // Điều khiển bằng chuột và cảm ứng
+        gCanvas.addEventListener('mousemove', (e) => {
+            const rect = gCanvas.getBoundingClientRect();
+            playerX = e.clientX - rect.left - 25;
+        });
+
+        gCanvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const rect = gCanvas.getBoundingClientRect();
+            playerX = e.touches[0].clientX - rect.left - 25;
+        }, { passive: false });
+
+        function updateGame() {
+            gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height);
+
+            // Vẽ thanh hứng của người chơi
+            if (playerX < 0) playerX = 0;
+            if (playerX > gCanvas.width - 50) playerX = gCanvas.width - 50;
+            gCtx.fillStyle = '#00ffcc';
+            gCtx.fillRect(playerX, gCanvas.height - 20, 50, 10);
+
+            // Tạo vật phẩm rơi ngẫu nhiên
+            if (Math.random() < 0.05) {
+                items.push({
+                    x: Math.random() * (gCanvas.width - 15),
+                    y: 0,
+                    speed: 2.5 + Math.random() * 2,
+                    isBomb: Math.random() < 0.3 // 30% tỉ lệ ra bom đỏ
+                });
+            }
+
+            for (let i = 0; i < items.length; i++) {
+                let it = items[i];
+                it.y += it.speed;
+                gCtx.fillStyle = it.isBomb ? '#ff007f' : '#00ffcc';
+                gCtx.beginPath();
+                gCtx.arc(it.x, it.y, 7, 0, Math.PI * 2);
+                gCtx.fill();
+
+                // Kiểm tra va chạm với thanh hứng
+                if (it.y >= gCanvas.height - 25 && it.y <= gCanvas.height - 10 && it.x >= playerX && it.x <= playerX + 50) {
+                    if (it.isBomb) {
+                        score = Math.max(0, score - 5); // Trúng bom trừ 5 điểm
+                    } else {
+                        score += 1; // Hứng data cộng 1 điểm
+                    }
+                    document.getElementById('score').innerText = score;
+                    items.splice(i, 1);
+                    i--;
+                } else if (it.y > gCanvas.height) {
+                    items.splice(i, 1);
+                    i--;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
