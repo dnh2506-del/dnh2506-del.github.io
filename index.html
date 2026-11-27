@@ -91,14 +91,67 @@
         input[type="password"] {
             width: 100%; padding: 10px; margin: 15px 0; border-radius: 8px;
             border: 1px solid #333; background: #050505; color: #00ffcc;
-            text-align: center; font-size: 16px; outline: none;
+            text-align: center; font-size: 14px; outline: none;
         }
         input[type="password"]:focus { border-color: #00ffcc; }
-        #secret-message { display: none; margin-top: 15px; padding: 15px; background: rgba(0,255,204,0.1); border-radius: 10px; color: #fff; font-size: 14px; line-height: 1.5; }
+        #secret-message {
+            display: none; margin-top: 15px; padding: 15px;
+            background: rgba(0, 255, 204, 0.1); border-radius: 10px;
+            color: #fff; font-size: 14px; line-height: 1.5;
+        }
 
         /* Khu vực chơi game */
-        #gameCanvas { background: #05080f; border: 1px solid #00ffcc; border-radius: 12px; margin-top: 10px; touch-action: none; }
-        .score-board { font-family: monospace; color: #00ffcc; font-size: 16px; margin-top: 8px; }
+        .score-board {
+            font-family: monospace; color: #00ffcc; font-size: 15px; margin-top: 8px;
+            display: flex; justify-content: center; gap: 16px;
+        }
+        .high-score-text { color: #ffd166; }
+        .game-wrapper {
+            position: relative;
+            width: 280px;
+            height: 320px;
+            margin: 10px auto 0;
+        }
+        #gameCanvas {
+            background: #05080f; border: 1px solid #00ffcc; border-radius: 12px;
+            touch-action: none; display: block;
+        }
+        #gameOverOverlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(5, 8, 15, 0.9);
+            border: 1px solid #ff007f;
+            border-radius: 12px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            gap: 10px;
+        }
+        .game-over-title {
+            color: #ff007f;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-shadow: 0 0 12px rgba(255, 0, 127, 0.7);
+        }
+        .game-over-stats {
+            font-family: monospace;
+            font-size: 14px;
+            color: #ddd;
+            line-height: 1.6;
+        }
+        .new-record-badge {
+            display: none;
+            font-size: 12px;
+            font-weight: 700;
+            color: #ffd166;
+            background: rgba(255, 209, 102, 0.15);
+            border: 1px solid #ffd166;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
     </style>
 </head>
 <body>
@@ -123,15 +176,15 @@
     <!-- CỬA SỔ 1: KÉT SẮT BÍ MẬT -->
     <div class="modal" id="vaultModal">
         <div class="modal-content">
-            <button class="close-btn" onclick="closeModal('vaultModal')">×</button>
+            <button class="close-btn" onclick="closeVault()">×</button>
             <h2 style="color: #00ffcc; font-size: 18px;">🔐 KHU VỰC HẠN CHẾ</h2>
             <p style="font-size: 12px; color: #aaa; margin-top: 5px;">Nhập mật mã để giải mã thông điệp ẩn</p>
-            <input type="password" id="passInput" placeholder="Nhập mật khẩu (Gợi ý: 2506)">
+            <input type="password" id="passInput" placeholder="Gợi ý: Ngày & tháng sinh Dang Han (ddmm)">
             <button class="btn" style="width: 100%;" onclick="checkPass()">MỞ KHÓA</button>
             <p id="error-msg" style="color: #ff007f; font-size: 12px; margin-top: 8px; display: none;">❌ Sai mật khẩu rồi bạn ơi!</p>
             <div id="secret-message">
                 🎉 <b>Giải mã thành công!</b><br><br>
-                "Chúc mừng bạn đã tìm ra bí mật của Dang Han. Ai đọc được dòng này auto đẹp trai/xinh gái cả năm!" 😎
+                <span id="secret-text"></span>
             </div>
         </div>
     </div>
@@ -141,9 +194,23 @@
         <div class="modal-content">
             <button class="close-btn" onclick="closeGame()">×</button>
             <h2 style="color: #ff007f; font-size: 18px;">🎮 HỨNG DATA NEON</h2>
-            <p style="font-size: 12px; color: #aaa;">Di chuột hoặc vuốt ngón tay để hứng khối xanh, né khối đỏ!</p>
-            <div class="score-board">Điểm: <span id="score">0</span></div>
-            <canvas id="gameCanvas" width="280" height="320"></canvas>
+            <p style="font-size: 12px; color: #aaa;">Di chuột hoặc vuốt ngón tay để hứng khối xanh, né chấm đỏ!</p>
+            <div class="score-board">
+                <span>Điểm: <b id="score">0</b></span>
+                <span class="high-score-text">Kỷ lục: <b id="highScore">0</b></span>
+            </div>
+            <div class="game-wrapper">
+                <canvas id="gameCanvas" width="280" height="320"></canvas>
+                <div id="gameOverOverlay">
+                    <div class="game-over-title">💀 BẠN NGỦM RỒI!</div>
+                    <div id="newRecordBadge" class="new-record-badge">🔥 KỶ LỤC MỚI!</div>
+                    <div class="game-over-stats">
+                        Điểm ván này: <b id="finalScore" style="color: #00ffcc;">0</b><br>
+                        🏆 Kỷ lục: <b id="finalHighScore" style="color: #ffd166;">0</b>
+                    </div>
+                    <button class="btn btn-special" style="margin-top: 6px; padding: 10px 22px;" onclick="startGame()">🔄 CHƠI LẠI</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -195,14 +262,40 @@
             }
         });
 
-        // 4. Logic Két Sắt Bí Mật
+        // 4. Logic Két Sắt Bí Mật (Thông điệp random)
+        const secretMessages = [
+            "\"Chúc mừng bạn đã tìm ra bí mật của Dang Han. Ai đọc được dòng này auto đẹp trai/xinh gái cả năm!\" 😎",
+            "\"Nhớ ngày sinh của Dang Han luôn hả? Đúng là người có tâm, chúc bạn cả tuần gặp toàn chuyện vui!\" ✨",
+            "\"Thông điệp vũ trụ gửi bạn: Hôm nay uống đủ nước, bớt thức khuya và đừng quên tự thưởng cho mình một ly trà sữa!\" 🧋",
+            "\"Bạn vừa mở khóa buff may mắn +999 từ Dang Han. Mọi deadline sắp tới sẽ qua nhẹ tựa lông hồng!\" 🚀",
+            "\"Bí mật nhỏ: Trang web này nhìn nguy hiểm vậy thôi chứ chủ nhân của nó cực kỳ thân thiện nha!\" 👾",
+            "\"Ting ting! Bạn nhận được 1 vé không bị sếp/giảng viên gọi tên bất ngờ trong tuần này!\" 🍀",
+            "\"Hôm nay mệt rồi thì nghỉ chút đi, mai tính tiếp. Dang Han chúc bạn luôn giữ năng lượng tích cực!\" 🌙",
+            "\"Đã giải mã thành công! Bấm MỞ KHÓA lần nữa để bốc thêm một thông điệp ngẫu nhiên khác nha!\" 🎲"
+        ];
+        let lastMsgIndex = -1;
+
         function openModal(id) { document.getElementById(id).style.display = 'flex'; }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
+        function closeVault() {
+            closeModal('vaultModal');
+            document.getElementById('passInput').value = '';
+            document.getElementById('secret-message').style.display = 'none';
+            document.getElementById('error-msg').style.display = 'none';
+        }
+
         function checkPass() {
-            const pass = document.getElementById('passInput').value;
-            // ĐỔI MẬT KHẨU Ở DÒNG DƯỚI ĐÂY (Hiện tại đang là 2506)
+            const pass = document.getElementById('passInput').value.trim();
+            // ĐỔI MẬT KHẨU Ở DÒNG DƯỚI ĐÂY (Hiện tại là ngày/tháng sinh: 2506)
             if (pass === "2506") {
+                let randomIndex;
+                do {
+                    randomIndex = Math.floor(Math.random() * secretMessages.length);
+                } while (randomIndex === lastMsgIndex && secretMessages.length > 1);
+                lastMsgIndex = randomIndex;
+
+                document.getElementById('secret-text').textContent = secretMessages[randomIndex];
                 document.getElementById('secret-message').style.display = 'block';
                 document.getElementById('error-msg').style.display = 'none';
             } else {
@@ -211,16 +304,34 @@
             }
         }
 
+        document.getElementById('passInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') checkPass();
+        });
+
         // 5. Logic Mini-Game Hứng Data
         const gCanvas = document.getElementById('gameCanvas');
         const gCtx = gCanvas.getContext('2d');
+        const HIGH_SCORE_KEY = 'danghan_hungdata_highscore';
         let gameLoop, score = 0, playerX = 115, items = [];
+        let highScore = Number(localStorage.getItem(HIGH_SCORE_KEY)) || 0;
+        let isNewRecord = false;
+
+        document.getElementById('highScore').innerText = highScore;
 
         function openGame() {
             openModal('gameModal');
+            startGame();
+        }
+
+        function startGame() {
             score = 0;
             items = [];
+            playerX = 115;
+            isNewRecord = false;
             document.getElementById('score').innerText = score;
+            document.getElementById('highScore').innerText = highScore;
+            document.getElementById('gameOverOverlay').style.display = 'none';
+            document.getElementById('newRecordBadge').style.display = 'none';
             clearInterval(gameLoop);
             gameLoop = setInterval(updateGame, 20);
         }
@@ -228,6 +339,20 @@
         function closeGame() {
             closeModal('gameModal');
             clearInterval(gameLoop);
+        }
+
+        function triggerGameOver() {
+            clearInterval(gameLoop);
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem(HIGH_SCORE_KEY, highScore);
+                isNewRecord = true;
+            }
+            document.getElementById('highScore').innerText = highScore;
+            document.getElementById('finalScore').innerText = score;
+            document.getElementById('finalHighScore').innerText = highScore;
+            document.getElementById('newRecordBadge').style.display = isNewRecord ? 'inline-block' : 'none';
+            document.getElementById('gameOverOverlay').style.display = 'flex';
         }
 
         // Điều khiển bằng chuột và cảm ứng
@@ -254,10 +379,10 @@
             // Tạo vật phẩm rơi ngẫu nhiên
             if (Math.random() < 0.05) {
                 items.push({
-                    x: Math.random() * (gCanvas.width - 15),
+                    x: 10 + Math.random() * (gCanvas.width - 20),
                     y: 0,
                     speed: 2.5 + Math.random() * 2,
-                    isBomb: Math.random() < 0.3 // 30% tỉ lệ ra bom đỏ
+                    isBomb: Math.random() < 0.3 // 30% tỉ lệ ra chấm đỏ
                 });
             }
 
@@ -270,16 +395,26 @@
                 gCtx.fill();
 
                 // Kiểm tra va chạm với thanh hứng
-                if (it.y >= gCanvas.height - 25 && it.y <= gCanvas.height - 10 && it.x >= playerX && it.x <= playerX + 50) {
+                const hitY = it.y + 7 >= gCanvas.height - 20 && it.y - 7 <= gCanvas.height - 10;
+                const hitX = it.x + 7 >= playerX && it.x - 7 <= playerX + 50;
+
+                if (hitY && hitX) {
                     if (it.isBomb) {
-                        score = Math.max(0, score - 5); // Trúng bom trừ 5 điểm
+                        triggerGameOver();
+                        return;
                     } else {
-                        score += 1; // Hứng data cộng 1 điểm
+                        score += 1;
+                        document.getElementById('score').innerText = score;
+                        if (score > highScore) {
+                            highScore = score;
+                            isNewRecord = true;
+                            localStorage.setItem(HIGH_SCORE_KEY, highScore);
+                            document.getElementById('highScore').innerText = highScore;
+                        }
+                        items.splice(i, 1);
+                        i--;
                     }
-                    document.getElementById('score').innerText = score;
-                    items.splice(i, 1);
-                    i--;
-                } else if (it.y > gCanvas.height) {
+                } else if (it.y > gCanvas.height + 10) {
                     items.splice(i, 1);
                     i--;
                 }
