@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DANG HAN | Không Gian Bí Mật</title>
+    <title>HAN DANG | Không Gian Bí Mật</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
         body {
@@ -161,7 +161,7 @@
     <!-- THẺ CHÍNH -->
     <div class="card" id="card">
         <div class="avatar-ring"><div class="avatar">👾</div></div>
-        <h1>Dang Han</h1>
+        <h1>Han Dang</h1>
         <div class="typing-text" id="typing"></div>
 
         <div class="links">
@@ -179,7 +179,7 @@
             <button class="close-btn" onclick="closeVault()">×</button>
             <h2 style="color: #00ffcc; font-size: 18px;">🔐 KHU VỰC HẠN CHẾ</h2>
             <p style="font-size: 12px; color: #aaa; margin-top: 5px;">Nhập mật mã để giải mã thông điệp ẩn</p>
-            <input type="password" id="passInput" placeholder="Gợi ý: Ngày & tháng sinh Dang Han (ddmm)">
+            <input type="password" id="passInput" placeholder="Gợi ý: Sinh nhật Han Dang (ddmm)">
             <button class="btn" style="width: 100%;" onclick="checkPass()">MỞ KHÓA</button>
             <p id="error-msg" style="color: #ff007f; font-size: 12px; margin-top: 8px; display: none;">❌ Sai mật khẩu rồi bạn ơi!</p>
             <div id="secret-message">
@@ -264,13 +264,13 @@
 
         // 4. Logic Két Sắt Bí Mật (Thông điệp random)
         const secretMessages = [
-            "\"Chúc mừng bạn đã tìm ra bí mật của Dang Han. Ai đọc được dòng này auto đẹp trai/xinh gái cả năm!\" 😎",
-            "\"Nhớ ngày sinh của Dang Han luôn hả? Đúng là người có tâm, chúc bạn cả tuần gặp toàn chuyện vui!\" ✨",
+            "\"Chúc mừng bạn đã tìm ra bí mật của Han Dang. Ai đọc được dòng này auto đẹp trai/xinh gái cả năm!\" 😎",
+            "\"Nhớ ngày sinh của Han Dang luôn hả? Đúng là người có tâm, chúc bạn cả tuần gặp toàn chuyện vui!\" ✨",
             "\"Thông điệp vũ trụ gửi bạn: Hôm nay uống đủ nước, bớt thức khuya và đừng quên tự thưởng cho mình một ly trà sữa!\" 🧋",
-            "\"Bạn vừa mở khóa buff may mắn +999 từ Dang Han. Mọi deadline sắp tới sẽ qua nhẹ tựa lông hồng!\" 🚀",
+            "\"Bạn vừa mở khóa buff may mắn +999 từ Han Dang. Mọi deadline sắp tới sẽ qua nhẹ tựa lông hồng!\" 🚀",
             "\"Bí mật nhỏ: Trang web này nhìn nguy hiểm vậy thôi chứ chủ nhân của nó cực kỳ thân thiện nha!\" 👾",
             "\"Ting ting! Bạn nhận được 1 vé không bị sếp/giảng viên gọi tên bất ngờ trong tuần này!\" 🍀",
-            "\"Hôm nay mệt rồi thì nghỉ chút đi, mai tính tiếp. Dang Han chúc bạn luôn giữ năng lượng tích cực!\" 🌙",
+            "\"Hôm nay mệt rồi thì nghỉ chút đi, mai tính tiếp. Han Dang chúc bạn luôn giữ năng lượng tích cực!\" 🌙",
             "\"Đã giải mã thành công! Bấm MỞ KHÓA lần nữa để bốc thêm một thông điệp ngẫu nhiên khác nha!\" 🎲"
         ];
         let lastMsgIndex = -1;
